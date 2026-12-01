@@ -40,6 +40,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version="0.1.0",
         description="Lead intake contract v1 for Verde Kitchen and the demo form. See docs/lead-intake-contract.md.",
         lifespan=lifespan,
+        # One API page is enough: Swagger UI at /docs. ReDoc would need more outside addresses in the policy.
+        redoc_url=None,
     )
     app.state.settings = settings
     app.state.limiter = RateLimiter(settings.rate_limit_per_minute)

@@ -70,6 +70,16 @@ SECURITY_HEADERS = {
 }
 
 
+# Swagger UI at /docs loads its script and stylesheet from jsDelivr and starts with an inline script that FastAPI
+# writes. That page shows no user data, so only there the policy allows that CDN and inline code.
+DOCS_PATHS = {"/docs", "/docs/oauth2-redirect"}
+DOCS_CSP = (
+    b"default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    b"style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: https://fastapi.tiangolo.com; "
+    b"connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+)
+
+
 class SecurityHeaders:
     """ASGI middleware that adds SECURITY_HEADERS to every response that does not set them itself."""
 
@@ -81,10 +91,14 @@ class SecurityHeaders:
             await self.app(scope, receive, send)
             return
 
+        headers = SECURITY_HEADERS
+        if scope["path"] in DOCS_PATHS:
+            headers = {**SECURITY_HEADERS, b"content-security-policy": DOCS_CSP}
+
         async def send_with_headers(message: Message) -> None:
             if message["type"] == "http.response.start":
                 present = {name.lower() for name, _ in message.get("headers", [])}
-                extra = [(name, value) for name, value in SECURITY_HEADERS.items() if name not in present]
+                extra = [(name, value) for name, value in headers.items() if name not in present]
                 message["headers"] = list(message.get("headers", [])) + extra
             await send(message)
 

@@ -58,6 +58,16 @@ def test_form_page_has_security_headers(client):
     assert response.headers["x-frame-options"] == "DENY"
 
 
+def test_only_api_docs_allow_the_swagger_cdn(client):
+    docs = client.get("/docs").headers["content-security-policy"]
+    form = client.get("/").headers["content-security-policy"]
+
+    assert "https://cdn.jsdelivr.net" in docs
+    assert "cdn.jsdelivr.net" not in form
+    assert "unsafe-inline" not in form
+    assert client.get("/redoc").status_code == 404
+
+
 def test_no_cors_permission_for_other_origins(client, n8n):
     response = client.options(
         URL, headers={"Origin": "https://evil.example.com", "Access-Control-Request-Method": "POST"}
