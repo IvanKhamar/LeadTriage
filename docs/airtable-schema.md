@@ -31,7 +31,7 @@ is appended to `History`.
 | 5 | `ExternalId` | Single line text | the source's id, e.g. `verde-kitchen:contact:123` |
 | 6 | `LeadId` | Single line text | LeadTriage's id of the first message |
 | 7 | `Message` | Long text | the latest message |
-| 8 | `History` | Long text | earlier messages, newest first, with time and lead id |
+| 8 | `History` | Long text | earlier messages, newest first, each with its time and `ExternalId` (or `Source` when it has none) |
 | 9 | `Category` | Single select | `product_question`, `where_to_buy`, `wholesale`, `order_issue`, `complaint`, `partnership`, `spam`, `other` |
 | 10 | `Priority` | Single select | `high`, `medium`, `low` |
 | 11 | `Language` | Single select | `uk`, `en`, `other` |
